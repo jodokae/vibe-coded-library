@@ -82,3 +82,14 @@ docker compose up -d
 ```
 - App: http://localhost:5173
 - API health: http://localhost:8080/healthz
+
+### Colima (macOS)
+- If localhost is unreachable, restart Colima with host port forwarding:
+```bash
+docker compose down
+colima stop
+colima start --network-address
+docker compose up -d
+```
+- Find VM IP: run `colima status` and use the `address:` shown.
+- Access the app at http://localhost:5173 or http://<VM_IP>:5173
