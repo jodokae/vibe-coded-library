@@ -70,3 +70,15 @@ make lint   # golangci-lint (install if missing)
 - Keep `/api` prefix for API calls from the frontend to leverage Vite proxy locally.
 - Prefer TypeScript in `library-web` and idiomatic Go in `library-service`.
 - Run `nvm use --lts` before frontend installs/builds to avoid engine mismatches.
+
+## Docker
+- Build images:
+```bash
+docker compose build
+```
+- Run stack:
+```bash
+docker compose up -d
+```
+- App: http://localhost:5173
+- API health: http://localhost:8080/healthz
