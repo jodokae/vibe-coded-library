@@ -1,0 +1,14 @@
+node_modules/
+.DS_Store
+/dist
+/build
+coverage
+.tmp
+.env*
+.vscode/
+.idea/
+**/*.log
+# Go
+/bin/
+/pkg/
+/coverage/
