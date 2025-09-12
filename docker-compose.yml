@@ -1,0 +1,17 @@
+services:
+  library-service:
+    build:
+      context: ./library-service
+    image: library-service:local
+    container_name: library-service
+    ports:
+      - "8080:8080"
+  library-web:
+    build:
+      context: ./library-web
+    image: library-web:local
+    container_name: library-web
+    depends_on:
+      - library-service
+    ports:
+      - "5173:80"
