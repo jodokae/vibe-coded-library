@@ -1,0 +1,72 @@
+## Project overview
+- Backend: `library-service` (Go 1.22+), HTTP server exposing `/healthz` and `/api/hello`.
+- Frontend: `library-web` (Vue 3 + TypeScript via Vite).
+- Dev runs both with Vite proxying `/api` to the Go server.
+
+## Node/Go versions
+- Node: use LTS. Run `nvm use --lts` (repo contains `.nvmrc`).
+- Go: 1.22+.
+
+## Directory structure
+- `library-web/`: Vite app, TypeScript, ESLint/Prettier, Vitest.
+- `library-service/`: Go modules, Makefile, golangci-lint config.
+- `dev.sh`: starts both backend and frontend for local development.
+
+## Local development
+- Start both services:
+```bash
+nvm use --lts
+npm run dev
+```
+- Open `http://localhost:5173`. The page should show: "Backend says: Hello from library-service".
+- Direct API checks:
+```bash
+curl http://localhost:8080/healthz
+curl http://localhost:5173/api/hello   # via Vite proxy
+```
+
+## Frontend details (library-web)
+- Dev server: Vite on port 5173.
+- Proxy: `/api` -> `http://localhost:8080` (see `vite.config.ts`).
+- Scripts:
+  - `npm run dev` — start dev server
+  - `npm run build` — production build to `dist/`
+  - `npm run lint` — ESLint
+  - `npm test` — Vitest (single run)
+  - `npm run test:watch` — Vitest watch
+- Linting/formatting: ESLint + Prettier (.eslintrc.cjs, .prettierrc.json).
+
+## Backend details (library-service)
+- Entrypoint: `cmd/library-service/main.go`.
+- Handlers: `internal/httpserver`. Routes:
+  - `GET /healthz` -> `{ status: "ok" }`
+  - `GET /api/hello` -> `{ message: "Hello from library-service" }`
+- Make targets:
+```bash
+make run    # run service on :8080
+make build  # build binary to bin/library-service
+make test   # run unit tests
+make lint   # golangci-lint (install if missing)
+```
+
+## Testing
+- Unit tests:
+  - Frontend: `cd library-web && npm test`
+  - Backend: `cd library-service && make test`
+- E2E (manual):
+  1) `npm run dev`
+  2) Visit `http://localhost:5173` and verify backend message renders
+  3) Optionally `curl http://localhost:5173/api/hello`
+
+## Build & artifacts
+- Frontend: `npm run build` outputs `library-web/dist/` (static assets for hosting).
+- Backend: `make build` outputs `library-service/bin/library-service`.
+
+## Deploy (guidance)
+- Frontend: serve `library-web/dist/` via static hosting (e.g., Nginx, Netlify, Vercel).
+- Backend: build container or binary; expose port 8080. Ensure upstream proxy routes `/api/*` to backend.
+
+## Conventions & notes
+- Keep `/api` prefix for API calls from the frontend to leverage Vite proxy locally.
+- Prefer TypeScript in `library-web` and idiomatic Go in `library-service`.
+- Run `nvm use --lts` before frontend installs/builds to avoid engine mismatches.
