@@ -1,5 +1,18 @@
 <script setup lang="ts">
+import { ref, onMounted } from 'vue'
 import HelloWorld from './components/HelloWorld.vue'
+
+const apiMessage = ref<string>('loading...')
+onMounted(async () => {
+  try {
+    const res = await fetch('/api/hello')
+    if (!res.ok) throw new Error(`status ${res.status}`)
+    const data = (await res.json()) as { message: string }
+    apiMessage.value = data.message
+  } catch (err) {
+    apiMessage.value = `error: ${String(err)}`
+  }
+})
 </script>
 
 <template>
@@ -12,6 +25,7 @@ import HelloWorld from './components/HelloWorld.vue'
     </a>
   </div>
   <HelloWorld msg="Vite + Vue" />
+  <p>Backend says: {{ apiMessage }}</p>
 </template>
 
 <style scoped>

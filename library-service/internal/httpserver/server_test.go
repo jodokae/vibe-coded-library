@@ -25,3 +25,22 @@ func TestHealthz(t *testing.T) {
 		t.Fatalf("expected status ok, got %v", m["status"])
 	}
 }
+
+func TestHello(t *testing.T) {
+	hs := New()
+	r := httptest.NewRequest(http.MethodGet, "/api/hello", nil)
+	w := httptest.NewRecorder()
+
+	hs.ServeHTTP(w, r)
+
+	if w.Code != http.StatusOK {
+		t.Fatalf("expected 200, got %d", w.Code)
+	}
+	var m map[string]string
+	if err := json.Unmarshal(w.Body.Bytes(), &m); err != nil {
+		t.Fatal(err)
+	}
+	if m["message"] == "" {
+		t.Fatalf("expected message, got empty")
+	}
+}
