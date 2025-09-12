@@ -5,10 +5,12 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"testing"
+
+	"example.com/library-service/internal/library"
 )
 
 func TestHealthz(t *testing.T) {
-	hs := New()
+	hs := New(library.NewMemoryBookRepository())
 	r := httptest.NewRequest(http.MethodGet, "/healthz", nil)
 	w := httptest.NewRecorder()
 
@@ -27,7 +29,7 @@ func TestHealthz(t *testing.T) {
 }
 
 func TestHello(t *testing.T) {
-	hs := New()
+	hs := New(library.NewMemoryBookRepository())
 	r := httptest.NewRequest(http.MethodGet, "/api/hello", nil)
 	w := httptest.NewRecorder()
 

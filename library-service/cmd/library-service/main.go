@@ -6,11 +6,13 @@ import (
 	"os"
 
 	"example.com/library-service/internal/httpserver"
+	"example.com/library-service/internal/library"
 )
 
 func main() {
 	addr := getEnv("PORT", "8080")
-	h := httpserver.New()
+	repo := library.NewMemoryBookRepository()
+	h := httpserver.New(repo)
 	log.Printf("library-service listening on :%s", addr)
 	if err := http.ListenAndServe(":"+addr, h); err != nil {
 		log.Fatal(err)
