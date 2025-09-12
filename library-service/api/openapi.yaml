@@ -1,0 +1,96 @@
+openapi: 3.0.3
+info:
+  title: Library Service API
+  version: 0.1.0
+servers:
+  - url: http://localhost:8080
+paths:
+  /healthz:
+    get:
+      responses:
+        "200": { description: OK }
+  /api/hello:
+    get:
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties: { message: { type: string } }
+  /api/books:
+    get:
+      responses:
+        "200":
+          description: List books
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Book" }
+    post:
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [title]
+              properties: { title: { type: string } }
+      responses:
+        "201": { description: Created, content: { application/json: { schema: { $ref: "#/components/schemas/Book" } } } }
+  /api/books/{id}:
+    get:
+      parameters: [{ in: path, name: id, required: true, schema: { type: string } }]
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Book" } } } }
+        "404": { description: Not Found }
+    put:
+      parameters: [{ in: path, name: id, required: true, schema: { type: string } }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [title]
+              properties: { title: { type: string } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Book" } } } }
+        "404": { description: Not Found }
+    delete:
+      parameters: [{ in: path, name: id, required: true, schema: { type: string } }]
+      responses:
+        "204": { description: No Content }
+        "404": { description: Not Found }
+  /api/books/{id}/rent:
+    post:
+      parameters: [{ in: path, name: id, required: true, schema: { type: string } }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties: { name: { type: string } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Book" } } } }
+        "400": { description: Bad Request }
+  /api/books/{id}/return:
+    post:
+      parameters: [{ in: path, name: id, required: true, schema: { type: string } }]
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Book" } } } }
+        "400": { description: Bad Request }
+components:
+  schemas:
+    Book:
+      type: object
+      required: [id, title, status]
+      properties:
+        id: { type: string }
+        title: { type: string }
+        status: { type: string, enum: [available, rented] }
+        renterName: { type: string, nullable: true }
