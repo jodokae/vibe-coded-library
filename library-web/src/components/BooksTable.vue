@@ -9,7 +9,13 @@ const error = ref<string | null>(null)
 const newTitle = ref('')
 const editingId = ref<string | null>(null)
 const editingTitle = ref('')
-const renterName = ref('')
+// Rent modal state
+const showRentModal = ref(false)
+const rentTarget = ref<Book | null>(null)
+const rentName = ref('')
+
+// Add modal state
+const showAddModal = ref(false)
 
 async function refresh() {
   loading.value = true
@@ -23,11 +29,22 @@ async function refresh() {
   }
 }
 
-async function addBook() {
+function openAddModal() {
+  newTitle.value = ''
+  showAddModal.value = true
+}
+
+async function confirmAdd() {
   if (!newTitle.value.trim()) return
   await api.createBook(newTitle.value.trim())
   newTitle.value = ''
+  showAddModal.value = false
   await refresh()
+}
+
+function cancelAdd() {
+  newTitle.value = ''
+  showAddModal.value = false
 }
 
 async function saveTitle(b: Book) {
@@ -43,11 +60,26 @@ async function del(b: Book) {
   await refresh()
 }
 
-async function rent(b: Book) {
-  if (!renterName.value.trim()) return
-  await api.rentBook(b.id, renterName.value.trim())
-  renterName.value = ''
+function openRentModal(b: Book) {
+  rentTarget.value = b
+  rentName.value = ''
+  showRentModal.value = true
+}
+
+async function confirmRent() {
+  if (!rentTarget.value) return
+  if (!rentName.value.trim()) return
+  await api.rentBook(rentTarget.value.id, rentName.value.trim())
+  showRentModal.value = false
+  rentTarget.value = null
+  rentName.value = ''
   await refresh()
+}
+
+function cancelRent() {
+  showRentModal.value = false
+  rentTarget.value = null
+  rentName.value = ''
 }
 
 async function ret(b: Book) {
@@ -63,9 +95,7 @@ onMounted(refresh)
     <h1>Library</h1>
     <div v-if="error" style="color: red">{{ error }}</div>
     <div style="margin: 12px 0; display: flex; gap: 8px; align-items: center;">
-      <input v-model="newTitle" placeholder="New book title" />
-      <button @click="addBook">Add Book</button>
-      <input v-model="renterName" placeholder="Renter name" />
+      <button @click="openAddModal">Add Book</button>
     </div>
 
     <table border="1" cellpadding="6" cellspacing="0">
@@ -97,12 +127,46 @@ onMounted(refresh)
           <td>{{ b.renterName || '-' }}</td>
           <td>
             <button @click="del(b)">Delete</button>
-            <button v-if="b.status === 'available'" @click="rent(b)">Rent</button>
+            <button v-if="b.status === 'available'" @click="openRentModal(b)">Rent</button>
             <button v-else @click="ret(b)">Return</button>
           </td>
         </tr>
       </tbody>
     </table>
+
+    <!-- Rent Modal -->
+    <div v-if="showRentModal" class="modal-backdrop">
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="rent-title" aria-describedby="rent-desc">
+        <h3 id="rent-title">Rent book</h3>
+        <p id="rent-desc" v-if="rentTarget">
+          You are renting <strong>"{{ rentTarget.title }}"</strong>. Please enter the renter's name.
+        </p>
+        <label style="display: block; margin-top: 8px;">
+          Renter name
+          <input v-model="rentName" placeholder="e.g. Alice" autofocus />
+        </label>
+        <div class="modal-actions">
+          <button @click="confirmRent">Rent book</button>
+          <button @click="cancelRent">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Add Modal -->
+    <div v-if="showAddModal" class="modal-backdrop">
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="add-title" aria-describedby="add-desc">
+        <h3 id="add-title">Add a new book</h3>
+        <p id="add-desc">Enter the title for the new book.</p>
+        <label style="display: block; margin-top: 8px;">
+          Title
+          <input v-model="newTitle" placeholder="e.g. The Hobbit" autofocus />
+        </label>
+        <div class="modal-actions">
+          <button @click="confirmAdd">Add book</button>
+          <button @click="cancelAdd">Cancel</button>
+        </div>
+      </div>
+    </div>
   </section>
   
 </template>
@@ -111,6 +175,46 @@ onMounted(refresh)
 table { width: 100%; }
 th { text-align: left; }
 button { margin-left: 6px; }
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.modal {
+  background: white;
+  padding: 16px;
+  border-radius: 8px;
+  min-width: 300px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+}
+.modal-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+  justify-content: flex-end;
+}
+
+@media (prefers-color-scheme: dark) {
+  .modal-backdrop { background: rgba(0,0,0,0.6); }
+  .modal {
+    background: #1f2937; /* slate-800 */
+    color: #f3f4f6;      /* gray-100 */
+    box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+  }
+  input {
+    background: #111827; /* gray-900 */
+    color: #f9fafb;      /* gray-50 */
+    border: 1px solid #374151; /* gray-700 */
+  }
+  button {
+    background: #374151; /* gray-700 */
+    color: #f9fafb;
+    border: 1px solid #4b5563;
+  }
+}
 </style>
 
 
