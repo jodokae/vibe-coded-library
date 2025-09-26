@@ -83,6 +83,12 @@ docker compose up -d
 - App: http://localhost:5173
 - API health: http://localhost:8080/healthz
 
+### Cursor editing preferences
+- Prefer direct file edits over running shell commands. When changing code or config, open and edit the specific files.
+- Use repository scripts (npm, make) rather than composing long bash commands.
+- Only use shell for tasks that cannot be expressed as file edits (e.g., git operations, starting dev servers, installing tools).
+- When updating multiple files, keep edits small and targeted; avoid unrelated changes.
+
 ### Colima (macOS)
 - If localhost is unreachable, restart Colima with host port forwarding:
 ```bash

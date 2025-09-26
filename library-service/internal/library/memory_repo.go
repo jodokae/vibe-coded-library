@@ -48,11 +48,14 @@ func (r *MemoryBookRepository) List() []Book {
 func (r *MemoryBookRepository) Update(book Book) (Book, error) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	if _, ok := r.books[book.ID]; !ok {
+    existing, ok := r.books[book.ID]
+    if !ok {
 		return Book{}, errors.New("book not found")
 	}
-	r.books[book.ID] = book
-	return book, nil
+    // Preserve non-updatable fields (status, renter)
+    existing.Title = book.Title
+    r.books[book.ID] = existing
+    return existing, nil
 }
 
 func (r *MemoryBookRepository) Delete(id string) error {

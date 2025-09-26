@@ -7,7 +7,8 @@ const loading = ref(false)
 const error = ref<string | null>(null)
 
 const newTitle = ref('')
-const editTitle = ref<string | null>(null)
+const editingId = ref<string | null>(null)
+const editingTitle = ref('')
 const renterName = ref('')
 
 async function refresh() {
@@ -30,9 +31,10 @@ async function addBook() {
 }
 
 async function saveTitle(b: Book) {
-  if (editTitle.value == null) return
-  await api.updateBook(b.id, editTitle.value)
-  editTitle.value = null
+  if (editingId.value !== b.id) return
+  await api.updateBook(b.id, editingTitle.value)
+  editingId.value = null
+  editingTitle.value = ''
   await refresh()
 }
 
@@ -81,14 +83,14 @@ onMounted(refresh)
         </tr>
         <tr v-for="b in books" :key="b.id">
           <td>
-            <template v-if="editTitle !== null">
-              <input v-model="editTitle" />
+            <template v-if="editingId === b.id">
+              <input v-model="editingTitle" />
               <button @click="saveTitle(b)">Save</button>
-              <button @click="editTitle = null">Cancel</button>
+              <button @click="editingId = null; editingTitle = ''">Cancel</button>
             </template>
             <template v-else>
               {{ b.title }}
-              <button @click="editTitle = b.title">Edit</button>
+              <button @click="() => { editingId = b.id; editingTitle = b.title }">Edit</button>
             </template>
           </td>
           <td>{{ b.status }}</td>

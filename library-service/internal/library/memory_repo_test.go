@@ -44,3 +44,21 @@ func TestMemoryRepoCRUDAndRentReturn(t *testing.T) {
 	if err := repo.Delete(created.ID); err != nil { t.Fatalf("delete error: %v", err) }
 	if _, ok := repo.Get(created.ID); ok { t.Fatalf("expected deleted") }
 }
+
+func TestUpdatePreservesStatusAndRenter(t *testing.T) {
+	repo := NewMemoryBookRepository()
+	b, err := repo.Create(Book{Title: "Book"})
+	if err != nil { t.Fatalf("create: %v", err) }
+	// Rent to Alice
+	b, err = repo.Rent(b.ID, "Alice")
+	if err != nil { t.Fatalf("rent: %v", err) }
+	if b.Status != StatusRented || b.RenterName == nil || *b.RenterName != "Alice" {
+		t.Fatalf("expected rented to Alice, got %+v", b)
+	}
+	// Update title only
+	b2, err := repo.Update(Book{ID: b.ID, Title: "New Title"})
+	if err != nil { t.Fatalf("update: %v", err) }
+	if b2.Title != "New Title" { t.Fatalf("title not updated") }
+	if b2.Status != StatusRented { t.Fatalf("status changed unexpectedly: %v", b2.Status) }
+	if b2.RenterName == nil || *b2.RenterName != "Alice" { t.Fatalf("renter cleared unexpectedly: %+v", b2) }
+}
