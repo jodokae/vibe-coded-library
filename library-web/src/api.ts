@@ -1,4 +1,5 @@
 export type Status = 'available' | 'rented';
+
 export interface Book {
   id: string;
   title: string;
@@ -27,5 +28,3 @@ export const api = {
   rentBook: (id: string, name: string) => http<Book>(`/api/books/${id}/rent`, { method: 'POST', body: JSON.stringify({ name }) }),
   returnBook: (id: string) => http<Book>(`/api/books/${id}/return`, { method: 'POST' }),
 };
-
-

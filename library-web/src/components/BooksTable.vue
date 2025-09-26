@@ -197,7 +197,7 @@ onMounted(refresh)
       </div>
     </div>
   </section>
-  
+
 </template>
 
 <style scoped>
@@ -245,5 +245,3 @@ button { margin-left: 6px; }
   }
 }
 </style>
-
-
