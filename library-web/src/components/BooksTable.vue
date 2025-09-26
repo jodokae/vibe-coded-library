@@ -7,8 +7,6 @@ const loading = ref(false)
 const error = ref<string | null>(null)
 
 const newTitle = ref('')
-const editingId = ref<string | null>(null)
-const editingTitle = ref('')
 // Rent modal state
 const showRentModal = ref(false)
 const rentTarget = ref<Book | null>(null)
@@ -16,6 +14,11 @@ const rentName = ref('')
 
 // Add modal state
 const showAddModal = ref(false)
+
+// Edit modal state
+const showEditModal = ref(false)
+const editTarget = ref<Book | null>(null)
+const editTitle = ref('')
 
 async function refresh() {
   loading.value = true
@@ -47,12 +50,27 @@ function cancelAdd() {
   showAddModal.value = false
 }
 
-async function saveTitle(b: Book) {
-  if (editingId.value !== b.id) return
-  await api.updateBook(b.id, editingTitle.value)
-  editingId.value = null
-  editingTitle.value = ''
+function openEditModal(b: Book) {
+  editTarget.value = b
+  editTitle.value = b.title
+  showEditModal.value = true
+}
+
+async function confirmEdit() {
+  if (!editTarget.value) return
+  const t = editTitle.value.trim()
+  if (!t) return
+  await api.updateBook(editTarget.value.id, t)
+  showEditModal.value = false
+  editTarget.value = null
+  editTitle.value = ''
   await refresh()
+}
+
+function cancelEdit() {
+  showEditModal.value = false
+  editTarget.value = null
+  editTitle.value = ''
 }
 
 async function del(b: Book) {
@@ -113,15 +131,8 @@ onMounted(refresh)
         </tr>
         <tr v-for="b in books" :key="b.id">
           <td>
-            <template v-if="editingId === b.id">
-              <input v-model="editingTitle" />
-              <button @click="saveTitle(b)">Save</button>
-              <button @click="editingId = null; editingTitle = ''">Cancel</button>
-            </template>
-            <template v-else>
-              {{ b.title }}
-              <button @click="() => { editingId = b.id; editingTitle = b.title }">Edit</button>
-            </template>
+            {{ b.title }}
+            <button @click="openEditModal(b)">Edit</button>
           </td>
           <td>{{ b.status }}</td>
           <td>{{ b.renterName || '-' }}</td>
@@ -164,6 +175,24 @@ onMounted(refresh)
         <div class="modal-actions">
           <button @click="confirmAdd">Add book</button>
           <button @click="cancelAdd">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Edit Modal -->
+    <div v-if="showEditModal" class="modal-backdrop">
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="edit-title-label" aria-describedby="edit-desc">
+        <h3 id="edit-title-label">Edit book title</h3>
+        <p id="edit-desc" v-if="editTarget">
+          Update the title for <strong>"{{ editTarget.title }}"</strong>.
+        </p>
+        <label style="display: block; margin-top: 8px;">
+          Title
+          <input v-model="editTitle" placeholder="New title" autofocus />
+        </label>
+        <div class="modal-actions">
+          <button @click="confirmEdit">Save</button>
+          <button @click="cancelEdit">Cancel</button>
         </div>
       </div>
     </div>
